@@ -78,9 +78,6 @@ Basta abrir o arquivo `web/index.html` diretamente no navegador (Chrome, Edge, F
    2. `2. Gerar Códigos Hex (10 dígitos)`
    3. `3. Emitir PDFs e Enviar por E-mail`
    4. `4. Sincronizar Base Pública (LGPD)`
-6. Para publicar o portal web, clique em **Implantar → Nova implantação → App da Web**, configurando:
-   * **Executar como:** proprietário da conta de serviço/sandbox;
-   * **Quem pode acessar:** `Qualquer pessoa` (acesso aberto sem login).
 
 ---
 
