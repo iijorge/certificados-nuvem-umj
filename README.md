@@ -1,23 +1,46 @@
-# Sistema Automatizado de Emissão em Lote e Validação Pública de Certificados Digitais em Ambiente Nuvem
+# Sistema de Emissão em Lote e Validação Pública de Certificados em Nuvem
 
-Repositório oficial do **Projeto Integrador (AS0130GE)** do Curso Superior de Tecnologia em **Análise e Desenvolvimento de Sistemas (EAD) – 6º Período (2026.2)** do **Centro Universitário Mário Pontes Jucá (UMJ)**.
+![Google Apps Script](https://img.shields.io/badge/Google%20Apps%20Script-4285F4?style=flat&logo=google&logoColor=white)
+![Google Sheets](https://img.shields.io/badge/Google%20Sheets-34A853?style=flat&logo=googlesheets&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
+![LGPD](https://img.shields.io/badge/Privacidade-LGPD%20Compliant-004AAD?style=flat)
 
-* **Autor:** Igor Jorge da Silva Santos (Matrícula: `2023430835`)
-* **Modalidade:** Projeto de Software Aplicado (execução individual – Seção 5 do Manual)
-* **Organização Interessada:** Setor de Formação Continuada da Secretaria Municipal de Educação em Maceió (AL)
+Solução *serverless* de baixo custo desenvolvida no âmbito do **Projeto Integrador (AS0130GE – 2026.2)** do curso de **Análise e Desenvolvimento de Sistemas (EAD)** do **Centro Universitário Mário Pontes Jucá (UMJ)**. O sistema automatiza a geração em lote de certificados em PDF, o envio por e-mail e a validação pública de autenticidade via código verificador, modelado para a rotina de um setor de formação continuada de uma rede pública municipal de ensino.
 
-> **Nota de Conformidade com a LGPD (Lei nº 13.709/2018):**
-> Todos os registros, nomes de participantes, endereços de e-mail, códigos verificadores e IDs presentes neste repositório pertencem a um **ambiente de demonstração (sandbox)** com dados integralmente fictícios. Nenhum dado pessoal real do órgão público é armazenado ou exposto.
+> **Nota de Privacidade e Conformidade com a LGPD (Lei nº 13.709/2018):**
+> Este repositório opera exclusivamente em **ambiente *sandbox* de demonstração acadêmica**. Todos os nomes, endereços de e-mail (`@exemplo.org`), códigos verificadores, eventos, modelos visuais e arquivos CSV presentes neste projeto são **100% fictícios e anonimizados**, sem exposição de CPFs, dados reais de servidores, credenciais ou identificadores reais de pastas/planilhas do Google Drive.
 
 ---
 
-## 1. Visão Geral e Arquitetura em Três Camadas
+## Acesso Rápido à Demonstração (Sandbox)
 
-A solução automatiza o ciclo completo de certificação em ações de formação continuada utilizando infraestrutura *serverless* em nuvem (ecossistema Google Workspace), sem custo adicional de servidor ou licenciamento:
+* **Portal Público de Validação (Web App):** [Acessar Portal Online](https://script.google.com/macros/s/AKfycby9GME_aZ2yYz90Si_qStZcU3qIWfaKB43kjMvv8xfVG54hpZIf_CzDuwhpHkCYL7EW/exec)
+* **Códigos para teste rápido:**
+  * `A7F39C12E4` — Certificado **Válido** (Cursista)
+  * `4B81D0E95A` — Certificado **Válido** (Formador)
+  * `FFFF000099` — Certificado **Inválido / Não encontrado**
 
-1. **Camada 1 – Dados e Regras de Negócio (`apps-script/`):** planilhas estruturadas no Google Sheets (`EVENTOS`, `EMISSOES_INTERNA`, `LOG_EXECUCAO_AUDITORIA` e `VALIDACAO_PUBLICA`) integradas a scripts JavaScript no runtime V8 do Google Apps Script para higienização, controle de duplicidade, geração de códigos hexadecimais únicos de 10 dígitos (`[0-9A-F]{10}`) e sincronização sanitizada (LGPD).
-2. **Camada 2 – Geração Documental e Mensageria (`EmissaoMensageria.gs` / `templates/`):** mesclagem automática em modelo oficial no Google Docs (compatível também com o complemento AutoCrat), conversão em PDF, arquivamento organizado por evento na Google Drive API e disparo individualizado via Gmail API com controle incremental de fila.
-3. **Camada 3 – Validação Pública (`WebApp.gs` e `web/index.html`):** interface web responsiva (HTML5, CSS3 e JavaScript) acessível sem autenticação via Google Apps Script Web App / Google Sites, operando em modo somente leitura sobre a base pública sanitizada.
+---
+
+## 1. Arquitetura em Três Camadas
+
+A arquitetura adota separação física entre dados administrativos e dados consultáveis publicamente, aplicando o princípio da minimização de dados (LGPD):
+
+1. **Camada de Dados (Google Sheets + Google Drive)**
+   * **Base Interna:** armazena o cadastro de eventos (`EVENTOS`), a lista completa de participantes com e-mail, status de processamento, URL do PDF e carimbo de emissão. Acesso restrito à equipe gestora.
+   * **Base Pública Sanitizada:** recebe apenas os metadados mínimos necessários para verificação (`codigo_verificador`, `nome_participante`, `papel_evento`, `titulo_evento`, `carga_horaria`, `data_realizacao` e `status`), sem e-mails ou dados sensíveis.
+   * **Repositório de Arquivos (Google Drive):** guarda o template anonimizado e os certificados finais em formato PDF.
+
+2. **Camada de Processamento e Automação (Google Apps Script)**
+   * Higienização automática de registros (padronização de capitalização, validação de formato de e-mail e detecção de duplicidades).
+   * Geração de código verificador alfanumérico único por certificado.
+   * Mesclagem automática com suporte nativo a templates em **Google Slides** (`SlidesApp`) e **Google Docs** (`DocumentApp`), exportação para PDF, disparo de e-mails e sincronização com a Base Pública.
+
+3. **Camada de Apresentação e Consulta Pública (Web App – HTML5/CSS3/JS)**
+   * Interface web responsiva para consulta pública de autenticidade sem necessidade de autenticação Google.
+   * Exibição clara de status (**Válido** ou **Não localizado**) com proteção contra consultas vazias ou malformadas.
 
 ---
 
@@ -26,77 +49,98 @@ A solução automatiza o ciclo completo de certificação em ações de formaç�
 ```text
 certificados-nuvem-umj/
 ├── apps-script/
-│   ├── Config.gs                 # Configurações globais, índices de colunas e regras de validação
-│   ├── Menu.gs                   # Menu personalizado no Google Sheets e resumo operacional do lote
-│   ├── Higienizacao.gs           # Limpeza textual, validação de e-mail e bloqueio de duplicidades
-│   ├── GeradorCodigo.gs          # Gerador de código hexadecimal único de 10 caracteres (sem colisão)
-│   ├── EmissaoMensageria.gs      # Mesclagem Google Docs -> PDF -> Drive API -> Gmail API (incremental)
-│   ├── SincronizacaoLGPD.gs      # Barreira de privacidade: espelha somente campos públicos permitidos
-│   ├── Auditoria.gs              # Registro de logs em LOG_EXECUCAO_AUDITORIA e contadores do lote
-│   └── WebApp.gs                 # Endpoint doGet() e função validarCertificado() (somente leitura)
-├── web/
-│   └── index.html                # Portal público responsivo (desktop/mobile) com proteção XSS (textContent)
+│   ├── Config.gs                          # Constantes globais e IDs genéricos (sandbox)
+│   ├── EmissaoMensageria.gs               # Geração de PDF (Slides/Docs), envio de e-mail e sincronização
+│   └── ...                                # Módulos de menu, higienização e endpoint do Web App
 ├── sandbox/
-│   ├── eventos.csv               # Massa fictícia de ações formativas (aba EVENTOS)
-│   ├── emissoes_interna.csv      # Fila fictícia com cenários ENVIADO, PRONTO, PENDENTE, ERRO e DUPLICADO
-│   ├── validacao_publica.csv     # Base pública sanitizada sem e-mails nem links do Drive
-│   └── log_execucao_auditoria.csv# Exemplos de registros de trilha de auditoria
+│   ├── eventos.csv                        # Massa fictícia de eventos formativos
+│   └── ...                                # Massas fictícias da base interna e base pública sanitizada
 ├── templates/
-│   └── modelo_certificado_referencia.txt  # Texto base com marcadores <<Tag>> para criação no Google Docs
-├── .gitignore
-├── LICENSE
-└── README.md
+│   ├── modelo_certificado_preview.png     # Pré-visualização visual do modelo anonimizado
+│   └── modelo_certificado_referencia.txt  # Referência textual com todos os marcadores dinâmicos
+├── web/
+│   └── index.html                         # Interface responsiva do Portal Público de Validação
+├── LICENSE                                # Licença MIT
+└── README.md                              # Documentação técnica do projeto
 ```
 
 ---
 
-## 3. Segurança, Unicidade e Privacidade (LGPD)
+## 3. Modelo de Certificado e Marcadores Dinâmicos
 
-* **Unicidade de códigos (`RNF03`):** o código hexadecimal de 10 dígitos (`[0-9A-F]{10}`) oferece $16^{10}$ (mais de 1,09 trilhão) de combinações possíveis, com checagem prévia de colisão em toda a base histórica e bloqueio de sobrescrita.
-* **Barreira LGPD (`RNF01`):** a planilha `VALIDACAO_PUBLICA` recebe apenas `codigo_verificador`, `nome_participante`, `papel_evento`, `titulo_evento`, `carga_horaria`, `data_realizacao`, `data_emissao` e `status_certificado`. Campos como `email_destino`, `url_pdf_drive` e dados internos são bloqueados na sincronização.
-* **Mitigação de XSS e injeção (`RNF02`):** a entrada do portal público é normalizada e validada por expressão regular estrita (`/^[0-9A-F]{10}$/`) no front-end e no servidor, e toda saída dinâmica na interface utiliza `textContent`.
-* **Controle de cotas em nuvem (`RNF06`):** a emissão em lote interrompe preventivamente antes do limite de 6 minutos do Google Apps Script e retoma do próximo registro `PRONTO` sem reenvios duplicados.
+O layout utilizado no ambiente *sandbox* foi totalmente anonimizado (sem brasões oficiais, CNPJs, assinaturas pessoais ou dados reais) e inclui o bloco de autenticidade online no rodapé:
 
-## Acesso Rápido à Demonstração (Sandbox)
-* **Portal Público de Validação (Web App):** [Acessar Portal Online](https://script.google.com/macros/s/AKfycby9GME_aZ2yYz90Si_qStZcU3qlWfaKB43kjMvv8xfVG54hpZIf_CzDuwhpHkCYL7EW/exec)
-* **Códigos para teste rápido:** `A7F39C12E4` (Válido – Cursista) | `4B81D0E95A` (Válido – Formador) | `FFFF000099` (Inválido)
+![Pré-visualização do Modelo de Certificado (Sandbox)](templates/modelo_certificado_preview.png)
 
----
+Os marcadores abaixo (também listados em `templates/modelo_certificado_referencia.txt`) são substituídos automaticamente durante a geração do PDF:
 
-## 4. Como Executar o Ambiente Sandbox
-
-### 4.1 Pré-visualização rápida do Portal Público (offline)
-Basta abrir o arquivo `web/index.html` diretamente no navegador (Chrome, Edge, Firefox ou Safari):
-* Teste um **código válido** do sandbox: `A7F39C12E4` ou `4B81D0E95A`.
-* Teste um **código inexistente**: `FFFF000099`.
-
-### 4.2 Implantação completa no Google Workspace (Google Sheets + Apps Script)
-1. **Crie duas planilhas no Google Drive** (isolamento LGPD):
-   * **Planilha Interna:** importe os arquivos `sandbox/eventos.csv`, `sandbox/emissoes_interna.csv` e `sandbox/log_execucao_auditoria.csv` nas abas `EVENTOS`, `EMISSOES_INTERNA` e `LOG_EXECUCAO_AUDITORIA`.
-   * **Planilha Pública:** importe `sandbox/validacao_publica.csv` na aba `VALIDACAO_PUBLICA`.
-2. **Crie o modelo de certificado no Google Docs** usando os marcadores definidos em `templates/modelo_certificado_referencia.txt`, crie uma pasta no Google Drive para os PDFs e preencha os IDs na aba `EVENTOS`.
-3. Na Planilha Interna, acesse **Extensões → Apps Script**, adicione os arquivos da pasta `apps-script/` e o arquivo `web/index.html` (com o nome `index`).
-4. Em `Config.gs`, preencha `PLANILHA_INTERNA_ID` e `PLANILHA_PUBLICA_ID` com os IDs das suas planilhas de teste.
-5. Recarregue a planilha para exibir o menu **Automação Certificados** e execute na ordem:
-   1. `1. Higienizar Dados e Verificar Duplicidades`
-   2. `2. Gerar Códigos Hex (10 dígitos)`
-   3. `3. Emitir PDFs e Enviar por E-mail`
-   4. `4. Sincronizar Base Pública (LGPD)`
-
----
-
-## 5. Cenários de Teste Contemplados no Sandbox
-
-| Cenário | Registro de Teste (`sandbox/`) | Resultado Esperado |
+| Marcador | Origem | Descrição |
 | :--- | :--- | :--- |
-| Higienização de nome | `  carlos eduardo   lima ` | Normalizado para `Carlos Eduardo Lima` e marcado `PENDENTE` |
-| Validação de e-mail | `Lucas Henrique Souza` (`email-invalido`) | Marcado `ERRO E-MAIL` e registrado no log |
-| Bloqueio de duplicidade | `Maria Clara Oliveira` repetida no `EVT-2026-01` | Marcada `DUPLICADO` sem gerar novo código |
-| Consulta pública válida | `A7F39C12E4` | Exibe selo verde `CERTIFICADO AUTÊNTICO E VÁLIDO` + dados públicos |
-| Consulta pública inválida | `FFFF000099` | Exibe alerta vermelho `CÓDIGO NÃO ENCONTRADO` |
+| `<<Nome>>` | Base Interna | Nome completo do participante |
+| `<<Papel>>` | Base Interna | Papel exercido na ação (`Cursista`, `Formador`, `Palestrante`) |
+| `<<Evento>>` | Aba `EVENTOS` | Título oficial da ação de formação continuada |
+| `<<Data>>` | Aba `EVENTOS` | Data de realização da formação |
+| `<<CargaHoraria>>` | Aba `EVENTOS` | Carga horária total certificada |
+| `<<Codigo>>` | Apps Script | Código verificador único gerado na emissão |
+| `<<UrlValidacao>>` | `Config.gs` | Endereço do Portal Público de Validação |
 
 ---
 
-## 6. Licença
+## 4. Guia de Implantação (Ambiente Sandbox)
 
-Distribuído sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE) para mais informações.
+### 4.1. Preparação no Google Drive e Google Sheets
+1. Crie uma pasta no Google Drive para receber o ambiente *sandbox* (ex.: `PI_UMJ_Sandbox_Certificados`) e uma subpasta para armazenar os PDFs gerados.
+2. Crie duas planilhas no Google Sheets:
+   * **Planilha Interna:** importe os arquivos de eventos (`sandbox/eventos.csv`) e participantes fictícios.
+   * **Planilha Pública Sanitizada:** importe a estrutura da base de validação pública (sem e-mails).
+
+### 4.2. Configuração do Template do Certificado
+1. Crie um modelo no **Google Slides** (ou **Google Docs**) seguindo o layout de `templates/modelo_certificado_preview.png` e os marcadores de `templates/modelo_certificado_referencia.txt`.
+2. Copie o **ID do arquivo** na URL do Google Drive (`/d/ID_DO_TEMPLATE/edit`) e informe-o na coluna `id_template_doc` da aba `EVENTOS`.
+3. Copie o **ID da pasta de PDFs** e informe-o na coluna `id_pasta_drive` da aba `EVENTOS`.
+
+### 4.3. Implantação do Google Apps Script e do Web App
+1. Na **Planilha Interna**, abra **Extensões → Apps Script**.
+2. Copie os arquivos da pasta `apps-script/` e o arquivo `web/index.html` para o editor do Apps Script.
+3. Em `Config.gs` (**apenas no editor do Apps Script — nunca faça commit de IDs reais no GitHub**), preencha:
+   * `ID_PLANILHA_INTERNA`
+   * `ID_PLANILHA_PUBLICA`
+   * `URL_PORTAL_VALIDACAO`
+4. Clique em **Implantar → Nova implantação → App da Web**:
+   * **Executar como:** `Eu` (conta proprietária do *sandbox*).
+   * **Quem pode acessar:** `Qualquer pessoa`.
+5. Atualize `URL_PORTAL_VALIDACAO` com o link `/exec` gerado e execute o fluxo pelo menu customizado na planilha.
+
+---
+
+## 5. Máquina de Estados e Regras de Controle
+
+Para garantir idempotência (evitar reenvios duplicados) e rastreabilidade durante a emissão em lote, cada registro na Base Interna transita entre os seguintes estados:
+
+| Status | Significado | Ação do Sistema |
+| :--- | :--- | :--- |
+| `PENDENTE` | Registro recém-importado | Aguarda execução da rotina de higienização e validação |
+| `PRONTO` | Dados válidos e sem duplicidade | Elegível para geração de PDF, código verificador e envio |
+| `ENVIADO` | PDF gerado, salvo e enviado | Ignorado em novas execuções em lote (idempotência) |
+| `DUPLICADO` | Participante repetido no mesmo evento | Bloqueado automaticamente para evitar emissão em dobro |
+| `ERRO E-MAIL` | Endereço de e-mail inválido ou ausente | Sinalizado para revisão manual sem interromper o lote |
+
+---
+
+## 6. Tecnologias Utilizadas
+
+* **Backend / Automação:** Google Apps Script (V8 Runtime – `SpreadsheetApp`, `DriveApp`, `SlidesApp`, `DocumentApp`, `MailApp`, `HtmlService`).
+* **Armazenamento:** Google Sheets e Google Drive.
+* **Frontend (Portal de Validação):** HTML5, CSS3 e JavaScript (Vanilla).
+* **Versionamento:** Git e GitHub (commits semânticos).
+
+---
+
+## 7. Autor e Licença
+
+* **Autor:** Igor Jorge da Silva Santos
+* **Curso:** Análise e Desenvolvimento de Sistemas (EAD) – 6º Semestre (2026.2)
+* **Instituição:** Centro Universitário Mário Pontes Jucá (UMJ) – Maceió/AL
+* **Disciplina:** Projeto Integrador (AS0130GE)
+
+Este projeto é distribuído sob a licença **MIT**. Consulte o arquivo [`LICENSE`](LICENSE) para mais detalhes.
