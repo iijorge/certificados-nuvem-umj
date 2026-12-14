@@ -57,6 +57,10 @@ certificados-nuvem-umj/
 * **Mitigação de XSS e injeção (`RNF02`):** a entrada do portal público é normalizada e validada por expressão regular estrita (`/^[0-9A-F]{10}$/`) no front-end e no servidor, e toda saída dinâmica na interface utiliza `textContent`.
 * **Controle de cotas em nuvem (`RNF06`):** a emissão em lote interrompe preventivamente antes do limite de 6 minutos do Google Apps Script e retoma do próximo registro `PRONTO` sem reenvios duplicados.
 
+## Acesso Rápido à Demonstração (Sandbox)
+* **Portal Público de Validação (Web App):** [Acessar Portal Online](https://script.google.com/macros/s/AKfycby9GME_aZ2yYz90Si_qStZcU3qlWfaKB43kjMvv8xfVG54hpZIf_CzDuwhpHkCYL7EW/exec)
+* **Códigos para teste rápido:** `A7F39C12E4` (Válido – Cursista) | `4B81D0E95A` (Válido – Formador) | `FFFF000099` (Inválido)
+
 ---
 
 ## 4. Como Executar o Ambiente Sandbox
