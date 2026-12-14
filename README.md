@@ -16,7 +16,7 @@ Solução *serverless* de baixo custo desenvolvida no âmbito do **Projeto Integ
 
 ## Acesso Rápido à Demonstração (Sandbox)
 
-* **Portal Público de Validação (Web App):** [Acessar Portal Online](https://script.google.com/macros/s/AKfycby9GME_aZ2yYz90Si_qStZcU3qIWfaKB43kjMvv8xfVG54hpZIf_CzDuwhpHkCYL7EW/exec)
+* **Portal Público de Validação (Web App):** [Acessar Portal Online](https://script.google.com/macros/s/AKfycby9GME_aZ2yYz90Si_qStZcU3qlWfaKB43kjMvv8xfVG54hpZIf_CzDuwhpHkCYL7EW/exec)
 * **Códigos para teste rápido:**
   * `A7F39C12E4` — Certificado **Válido** (Cursista)
   * `4B81D0E95A` — Certificado **Válido** (Formador)
