@@ -103,8 +103,8 @@ function emitirPDFsEEnviarEmails() {
 }
 
 /**
- * Cria cópia temporária do template Google Docs, substitui marcadores,
- * gera PDF definitivo no Drive e remove o arquivo temporário.
+ * Cria cópia temporária do template (Google Slides ou Google Docs),
+ * substitui os marcadores, gera PDF definitivo no Drive e remove o arquivo temporário.
  * @param {Object} evento
  * @param {Object} participante
  * @return {GoogleAppsScript.Drive.File}
@@ -112,23 +112,40 @@ function emitirPDFsEEnviarEmails() {
 function gerarCertificadoPdf_(evento, participante) {
   const pastaDestino = DriveApp.getFolderById(evento.id_pasta_drive);
   const templateArquivo = DriveApp.getFileById(evento.id_template_doc);
+  const mimeType = templateArquivo.getMimeType();
 
   const nomeBase = 'Certificado_' + evento.id_evento + '_' + participante.codigo;
   const copiaTemp = templateArquivo.makeCopy(nomeBase + '_TMP', pastaDestino);
 
+  const substituicoes = {
+    '<<Nome>>': participante.nome,
+    '<<Papel>>': participante.papel,
+    '<<Evento>>': evento.titulo_evento,
+    '<<Data>>': evento.data_realizacao,
+    '<<CargaHoraria>>': evento.carga_horaria + ' horas',
+    '<<Codigo>>': participante.codigo,
+    '<<UrlValidacao>>': CONFIG.URL_PORTAL_VALIDACAO,
+  };
+
   try {
-    const doc = DocumentApp.openById(copiaTemp.getId());
-    const corpo = doc.getBody();
-
-    corpo.replaceText('<<Nome>>', participante.nome);
-    corpo.replaceText('<<Papel>>', participante.papel);
-    corpo.replaceText('<<Evento>>', evento.titulo_evento);
-    corpo.replaceText('<<Data>>', evento.data_realizacao);
-    corpo.replaceText('<<CargaHoraria>>', evento.carga_horaria + ' horas');
-    corpo.replaceText('<<Codigo>>', participante.codigo);
-    corpo.replaceText('<<UrlValidacao>>', CONFIG.URL_PORTAL_VALIDACAO);
-
-    doc.saveAndClose();
+    if (mimeType === MimeType.GOOGLE_SLIDES) {
+      const apresentacao = SlidesApp.openById(copiaTemp.getId());
+      Object.keys(substituicoes).forEach(function (tag) {
+        apresentacao.replaceAllText(tag, substituicoes[tag]);
+      });
+      apresentacao.saveAndClose();
+    } else if (mimeType === MimeType.GOOGLE_DOCS) {
+      const doc = DocumentApp.openById(copiaTemp.getId());
+      const corpo = doc.getBody();
+      Object.keys(substituicoes).forEach(function (tag) {
+        corpo.replaceText(tag, substituicoes[tag]);
+      });
+      doc.saveAndClose();
+    } else {
+      throw new Error(
+        'Template inválido (' + mimeType + '). Converta o arquivo para Apresentações Google ou Documentos Google.'
+      );
+    }
 
     const pdfBlob = copiaTemp.getAs(MimeType.PDF).setName(nomeBase + '.pdf');
     return pastaDestino.createFile(pdfBlob);
