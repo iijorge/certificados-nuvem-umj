@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Validação de Certificados Digitais</title>
+  <style>
+    :root {
+      --navy: #1D3A5E;
+      --navy-dark: #142943;
+      --teal: #0F766E;
+      --teal-hover: #0D5E58;
+      --slate: #334155;
+      --muted: #64748B;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --green: #15803D;
+      --green-bg: #DCFCE7;
+      --red: #B91C1C;
+      --red-bg: #FEE2E2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: var(--bg);
+      color: #0F172A;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      padding: 28px 16px;
+      text-align: center;
+      border-bottom: 4px solid var(--teal);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      color: #CBD5E1;
+    }
+
+    main {
+      width: 100%;
+      max-width: 720px;
+      margin: 28px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      color: var(--slate);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .code-input {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 1.05rem;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border: 2px solid var(--navy);
+      border-radius: 8px;
+      background: #F8FAFC;
+      color: #0F172A;
+    }
+
+    .code-input:focus {
+      outline: none;
+      border-color: var(--teal);
+      background: #FFFFFF;
+    }
+
+    .btn-validar {
+      padding: 12px 22px;
+      font-size: 0.98rem;
+      font-weight: bold;
+      color: #FFFFFF;
+      background-color: var(--teal);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-validar:hover {
+      background-color: var(--teal-hover);
+    }
+
+    .btn-validar:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .helper-text {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .resultado {
+      display: none;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: var(--card);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .resultado.visivel {
+      display: block;
+    }
+
+    .resultado.valido {
+      border-color: var(--green);
+    }
+
+    .resultado.invalido {
+      border-color: var(--red);
+    }
+
+    .resultado-topo {
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: bold;
+    }
+
+    .resultado.valido .resultado-topo {
+      background-color: var(--green-bg);
+      color: var(--green);
+      border-bottom: 1px solid #86EFAC;
+    }
+
+    .resultado.invalido .resultado-topo {
+      background-color: var(--red-bg);
+      color: var(--red);
+      border-bottom: 1px solid #FCA5A5;
+    }
+
+    .codigo-badge {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.92rem;
+    }
+
+    .resultado-corpo {
+      padding: 20px;
+    }
+
+    .dados-grid {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      row-gap: 10px;
+      column-gap: 12px;
+      font-size: 0.95rem;
+    }
+
+    .campo-label {
+      font-weight: bold;
+      color: var(--slate);
+    }
+
+    .campo-valor {
+      color: #0F172A;
+    }
+
+    .mensagem-erro {
+      font-size: 0.95rem;
+      color: #1E293B;
+    }
+
+    .nota-lgpd {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #E2E8F0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-style: italic;
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .input-group {
+        flex-direction: column;
+      }
+      .btn-validar {
+        width: 100%;
+      }
+      .dados-grid {
+        grid-template-columns: 1fr;
+        row-gap: 4px;
+      }
+      .campo-valor {
+        margin-bottom: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PORTAL DE VALIDAÇÃO DE CERTIFICADOS DIGITAIS</h1>
+    <p>Setor de Formação Continuada – Consulta Pública de Autenticidade (Ambiente Sandbox)</p>
+  </header>
+
+  <main>
+    <section class="card" aria-label="Formulário de consulta de certificado">
+      <form id="formValidacao" novalidate>
+        <label for="codigoInput" class="form-label">
+          Informe o código verificador de 10 dígitos impresso no rodapé do certificado:
+        </label>
+        <div class="input-group">
+          <input
+            id="codigoInput"
+            class="code-input"
+            type="text"
+            maxlength="10"
+            placeholder="Ex.: A7F39C12E4"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+          <button id="btnValidar" class="btn-validar" type="submit">Validar Código</button>
+        </div>
+        <p class="helper-text">
+          Consulta aberta sem necessidade de login. Utilize apenas os 10 caracteres hexadecimais (0–9 e A–F).
+        </p>
+      </form>
+    </section>
+
+    <section id="caixaResultado" class="resultado" aria-live="polite">
+      <div class="resultado-topo">
+        <span id="tituloStatus"></span>
+        <span id="badgeCodigo" class="codigo-badge"></span>
+      </div>
+      <div id="corpoResultado" class="resultado-corpo"></div>
+    </section>
+  </main>
+
+  <footer>
+    Projeto Integrador (AS0130GE) – ADS EAD / UMJ (2026.2) | Ambiente de Demonstração (Dados Fictícios – LGPD)
+  </footer>
+
+  <script>
+    (function () {
+      const REGEX_HEX = /^[0-9A-F]{10}$/;
+      const form = document.getElementById('formValidacao');
+      const input = document.getElementById('codigoInput');
+      const btn = document.getElementById('btnValidar');
+      const caixa = document.getElementById('caixaResultado');
+      const tituloStatus = document.getElementById('tituloStatus');
+      const badgeCodigo = document.getElementById('badgeCodigo');
+      const corpo = document.getElementById('corpoResultado');
+
+      // Base local fictícia (usada apenas para pré-visualização offline fora do Apps Script)
+      const SANDBOX_LOCAL = {
+        A7F39C12E4: {
+          codigo_verificador: 'A7F39C12E4',
+          nome_participante: 'Maria Clara Oliveira (Registro Fictício)',
+          papel_evento: 'Cursista / Participante',
+          titulo_evento: 'Oficina de Tecnologias Digitais Aplicadas à Educação Básica',
+          carga_horaria: 20,
+          data_realizacao: '02/12/2026',
+          data_emissao: '04/12/2026',
+          status_certificado: 'ATIVO',
+        },
+        '4B81D0E95A': {
+          codigo_verificador: '4B81D0E95A',
+          nome_participante: 'João Pedro Ferreira (Registro Fictício)',
+          papel_evento: 'Formador',
+          titulo_evento: 'Oficina de Tecnologias Digitais Aplicadas à Educação Básica',
+          carga_horaria: 20,
+          data_realizacao: '02/12/2026',
+          data_emissao: '04/12/2026',
+          status_certificado: 'ATIVO',
+        },
+      };
+
+      // Normaliza automaticamente para maiúsculas enquanto o usuário digita
+      input.addEventListener('input', function () {
+        this.value = this.value.toUpperCase().replace(/[^0-9A-F]/g, '');
+      });
+
+      function limparElemento(el) {
+        while (el.firstChild) {
+          el.removeChild(el.firstChild);
+        }
+      }
+
+      // Renderização segura utilizando exclusivamente textContent (mitigação XSS – RNF02)
+      function exibirValido(dados) {
+        caixa.className = 'resultado visivel valido';
+        tituloStatus.textContent = '✓ CERTIFICADO AUTÊNTICO E VÁLIDO';
+        badgeCodigo.textContent = 'Código: ' + dados.codigo_verificador;
+
+        limparElemento(corpo);
+
+        const grid = document.createElement('div');
+        grid.className = 'dados-grid';
+
+        const campos = [
+          ['Participante:', dados.nome_participante],
+          ['Participação como:', dados.papel_evento],
+          ['Ação Formativa:', dados.titulo_evento],
+          ['Carga Horária:', dados.carga_horaria + ' horas'],
+          ['Período / Emissão:', 'Realizado em ' + dados.data_realizacao + ' | Emitido em ' + dados.data_emissao],
+        ];
+
+        campos.forEach(function (par) {
+          const lbl = document.createElement('div');
+          lbl.className = 'campo-label';
+          lbl.textContent = par[0];
+
+          const val = document.createElement('div');
+          val.className = 'campo-valor';
+          val.textContent = par[1];
+
+          grid.appendChild(lbl);
+          grid.appendChild(val);
+        });
+
+        const nota = document.createElement('p');
+        nota.className = 'nota-lgpd';
+        nota.textContent =
+          'Nota LGPD: Apenas os dados estritamente necessários à conferência documental são exibidos publicamente.';
+
+        corpo.appendChild(grid);
+        corpo.appendChild(nota);
+      }
+
+      function exibirErro(codigo, mensagem) {
+        caixa.className = 'resultado visivel invalido';
+        tituloStatus.textContent = '✕ CÓDIGO NÃO ENCONTRADO';
+        badgeCodigo.textContent = codigo ? 'Consultado: ' + codigo : '';
+
+        limparElemento(corpo);
+
+        const p = document.createElement('p');
+        p.className = 'mensagem-erro';
+        p.textContent = mensagem;
+        corpo.appendChild(p);
+      }
+
+      function finalizarCarregamento() {
+        btn.disabled = false;
+        btn.textContent = 'Validar Código';
+      }
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const codigo = input.value.trim().toUpperCase();
+
+        if (!REGEX_HEX.test(codigo)) {
+          exibirErro(
+            codigo,
+            'Formato inválido. Verifique se os 10 caracteres hexadecimais (0–9 e A–F) foram digitados corretamente.'
+          );
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Consultando...';
+
+        // Execução em produção no Google Apps Script Web App
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(function (res) {
+              finalizarCarregamento();
+              if (res && res.valido && res.dados) {
+                exibirValido(res.dados);
+              } else {
+                exibirErro(
+                  codigo,
+                  (res && res.mensagem) ||
+                    'Nenhum certificado ativo foi localizado para o código informado.'
+                );
+              }
+            })
+            .withFailureHandler(function () {
+              finalizarCarregamento();
+              exibirErro(
+                codigo,
+                'Não foi possível consultar a base pública no momento. Tente novamente em instantes.'
+              );
+            })
+            .validarCertificado(codigo);
+          return;
+        }
+
+        // Fallback automático para demonstração offline (sandbox estático)
+        setTimeout(function () {
+          finalizarCarregamento();
+          const encontrado = SANDBOX_LOCAL[codigo];
+          if (encontrado) {
+            exibirValido(encontrado);
+          } else {
+            exibirErro(
+              codigo,
+              'Nenhum certificado ativo foi localizado para o código "' + codigo +
+                '". Verifique os 10 dígitos hexadecimais ou contate a coordenação do evento.'
+            );
+          }
+        }, 250);
+      });
+    })();
+  </script>
+</body>
+</html>
