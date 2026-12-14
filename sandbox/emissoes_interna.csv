@@ -1,0 +1,8 @@
+codigo_verificador,id_evento,nome_participante,email_destino,papel_evento,url_pdf_drive,status_envio,data_emissao
+A7F39C12E4,EVT-2026-01,Maria Clara Oliveira,m.oliveira@exemplo.org,Cursista,https://drive.google.com/file/d/SANDBOX_PDF_001/view,ENVIADO,2026-12-04 14:20:00
+4B81D0E95A,EVT-2026-01,João Pedro Ferreira,j.ferreira@exemplo.org,Formador,https://drive.google.com/file/d/SANDBOX_PDF_002/view,ENVIADO,2026-12-04 14:21:15
+9C2E7F401B,EVT-2026-01,Ana Beatriz Costa,a.costa@exemplo.org,Cursista,,PRONTO,
+,EVT-2026-01,  carlos eduardo   lima ,c.lima@exemplo.org,cursista,,PENDENTE,
+,EVT-2026-01,Lucas Henrique Souza,email-invalido,Cursista,,ERRO E-MAIL,
+,EVT-2026-01,Maria Clara Oliveira,m.oliveira@exemplo.org,Cursista,,DUPLICADO,
+,EVT-2026-02,Beatriz Almeida Santos,b.santos@exemplo.org,Palestrante,,PENDENTE,

@@ -1,0 +1,17 @@
+# Credenciais e arquivos locais de deploy (clasp / Google)
+.clasprc.json
+.clasp.json
+credentials.json
+token.json
+*.env
+
+# Planilhas ou exportações locais com dados reais (proteção LGPD)
+dados_reais/
+*.xlsx
+*.pdf
+
+# Arquivos de sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

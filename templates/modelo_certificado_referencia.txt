@@ -1,0 +1,23 @@
+======================================================================
+                    CERTIFICADO DE PARTICIPAÇÃO
+      Setor de Formação Continuada – Modelo Institucional (Sandbox)
+======================================================================
+
+Certificamos que
+
+                        <<Nome>>
+
+participou como <<Papel>> da ação formativa
+"<<Evento>>", realizada em <<Data>>, com carga horária total
+de <<CargaHoraria>>.
+
+
+                   ___________________________   
+                     Coordenação de Formação              
+
+
+----------------------------------------------------------------------
+                  AUTENTICIDADE VERIFICÁVEL ONLINE
+                Código Verificador: <<Codigo>>
+                Valide em: <<UrlValidacao>>
+----------------------------------------------------------------------
